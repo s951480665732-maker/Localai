@@ -12,13 +12,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+      - name: Unpack Android project
+        run: unzip -q localai-android.zip -d .
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: gradle -p LocalAI-Android assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: LocalAI-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: LocalAI-Android/app/build/outputs/apk/debug/*.apk
